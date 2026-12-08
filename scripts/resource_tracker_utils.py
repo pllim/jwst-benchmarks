@@ -466,7 +466,7 @@ def write_html_per_dir(csv_dir, png_dir, html_dir):
             if copy_png:
                 shutil.copy(png_fpath, html_path)
                 file_list.append(str(png_fpath))
-            index_html_substr += f' (<a href="{png_basename}">plot</a>)'
+            index_html_substr += f'<br/><img src="{png_basename}"/>'
 
         index_html_lines.append(index_html_substr)
 
