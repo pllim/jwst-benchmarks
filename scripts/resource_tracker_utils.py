@@ -2,6 +2,7 @@
 
 import glob
 import os
+import shutil
 from collections import defaultdict
 from datetime import datetime, timedelta, UTC
 from functools import partial, Placeholder
@@ -15,6 +16,7 @@ __all__ = [
     "read_benchmarks_per_tst",
     "plot_benchmarks_per_tst",
     "plot_benchmarks_per_dir",
+    "write_html_per_dir",
 ]
 
 _date_format = "%Y-%m-%dT%H:%M:%S.%f%z"
@@ -406,3 +408,76 @@ def plot_benchmarks_per_dir(input_dir, output_dir, date_min="", date_max=""):
         all_png.append(pngfile)
 
     return all_png
+
+
+def write_html_per_dir(csv_dir, png_dir, html_dir):
+    """
+    Generate HTML pages for benchmark reporting.
+
+    Generated and copied files will silently clobber
+    any existing files in ``html_dir``.
+
+    Parameters
+    ----------
+    csv_dir : str
+        Directory containing CSV files from :func:`write_benchmarks_per_tst`.
+
+    png_dir : str
+        Directory containing PNG files from :func:`plot_benchmarks_per_dir`.
+        These plots must have same file base name as CSV counterparts.
+
+    html_dir : str
+        Directory where output HTML files will be written to.
+        The master file, ``index.html``, will be rewritten.
+        If this directory is not the same as ``png_dir``,
+        the PNG files will be copied over as well.
+
+    Returns
+    -------
+    file_list : list of str
+        List of written and copied files for auditing.
+    """
+    file_list = []
+    png_path = Path(png_dir)
+    html_path = Path(html_dir)
+    copy_png = png_path != html_path
+    all_csv = sorted(glob.glob(os.path.join(csv_dir, "*.csv")))
+    index_html_lines = [
+        "<html>",
+        "<title>Benchmarks for jwst</title>",
+        "<body>",
+        "<p>Available benchmarks:</p>",
+        "<p><ul>",
+    ]
+
+    for csv_file in all_csv:
+        csv_fpath = Path(csv_file)
+        tbl = read_benchmarks_per_tst(csv_file)
+
+        html_basename = csv_fpath.stem + ".html"
+        html_fname = str(html_path / html_basename)
+        tbl.write(html_fname, format="ascii.html", overwrite=True)
+        file_list.append(html_fname)
+        index_html_substr = f'<li/><a href="{html_basename}">{tbl.meta["testname"]}</a>'
+
+        png_basename = csv_fpath.stem + ".png"
+        png_fpath = png_path / png_basename
+        if png_fpath.exists():
+            if copy_png:
+                shutil.copy(png_fpath, html_path)
+                file_list.append(str(png_fpath))
+            index_html_substr += f' (<a href="{png_basename}">plot</a>)'
+
+        index_html_lines.append(index_html_substr)
+
+    index_html_lines += [
+        "</ul></p>",
+        "</body>",
+        "</html>",
+    ]
+    index_html_fpath = html_path / "index.html"
+    with open(index_html_fpath, "w") as fout:
+        fout.write(os.linesep.join(index_html_lines) + os.linesep)
+    file_list.append(str(index_html_fpath))
+
+    return file_list

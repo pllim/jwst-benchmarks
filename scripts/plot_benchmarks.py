@@ -6,7 +6,7 @@ __all__ = []
 
 
 def main():
-    parser = ArgumentParser(description="Visualize benchmarks for given directory. See API documentation for ci_watson.resource_tracker_utils.plot_benchmarks_per_dir() for more details.")
+    parser = ArgumentParser(description="Visualize benchmarks for given directory. See API documentation for resource_tracker_utils.plot_benchmarks_per_dir() for more details.")
     parser.add_argument(
         "csvdir",
         help="Directory containing CSV files with benchmarks.",

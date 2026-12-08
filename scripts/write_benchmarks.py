@@ -6,7 +6,7 @@ __all__ = []
 
 
 def main():
-    parser = ArgumentParser(description="Ingest junit XML output with test benchmarks for a run into CSV files, one per test. See API documentation for ci_watson.resource_tracker_utils.write_benchmarks_per_tst() for more details.")
+    parser = ArgumentParser(description="Ingest junit XML output with test benchmarks for a run into CSV files, one per test. See API documentation for resource_tracker_utils.write_benchmarks_per_tst() for more details.")
     parser.add_argument(
         "source",
         help="junit XML output for a pytest run.",
@@ -38,7 +38,7 @@ def main():
 
     file_list = write_benchmarks_per_tst(
         source, strun_verfile=stver, outdir=outdir)
-    print(f"Wrote/updated")
+    print("Wrote/updated")
     for fname in file_list:
         print(f"  {fname}")
 
