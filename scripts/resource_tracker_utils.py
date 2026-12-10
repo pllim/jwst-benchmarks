@@ -91,7 +91,7 @@ def parse_single_junit_result_xml(source):
         containing its benchmark statistics, e.g.::
 
             {
-                (classname, name): {
+                (classname, name, compname): {
                     "passed": 1,
                     "peakmem": 0.1,
                     "time": 10
@@ -127,11 +127,16 @@ def parse_single_junit_result_xml(source):
 
     # All test cases will be under the testsuite element, as follows:
     #
-    # <testcase classname="pkg.module" name="test_name" time="16.539">
+    # <testcase classname="pkg.module" name="test_name" time="17.539">
     #   <failure message="...">...</failure>
     #   <properties>
+    #     <property name="tracked-name" value="default"/>
     #     <property name="tracked-peakmem" value="802075618"/>
     #     <property name="tracked-time" value="16.49477450037375"/>
+    #     <property name="tracked-name" value="second_step_in_same_func"/>
+    #     <property name="tracked-peakmem" value="1234"/>
+    #     <property name="tracked-time" value="1.0"/>
+    #     ...
     #   </properties>
     # </testcase>
     #
@@ -148,12 +153,20 @@ def parse_single_junit_result_xml(source):
         # serialization later.
         classname = element.attrib["classname"].replace(".", "__")
         testname = element.attrib["name"].replace("/", "__")
-        key = (classname, testname)
 
-        # Save the peak memory (bytes) and run time (seconds).
         for prop in tracked_mem_elements:
+            prop_name = prop.attrib["name"]
+
+            # tracked-name always preceeds tracked-peakmem and tracked-time,
+            # so we use it as part of the key.
+            if prop_name == "tracked-name":
+                key = (classname, testname, prop.get("value"))
+                continue
+
+            # Save the peak memory (bytes) and run time (seconds).
             for attrname in ("peakmem", "time"):
-                if prop.attrib["name"] == f"tracked-{attrname}":
+                if prop_name == f"tracked-{attrname}":
+
                     peakmem_dict[key][attrname] = prop.get("value")
 
         # Save the test status.
@@ -168,8 +181,12 @@ def parse_single_junit_result_xml(source):
 
 def _key_to_filename(key):
     """Serialize key from peakmem_dict into filename."""
-    classname, testname = key
-    return f"{classname}__{testname}.csv"
+    classname, testname, compname = key
+    if compname == "default":
+        comp = ""
+    else:
+        comp = f"__{compname}"
+    return f"{classname}__{testname}{comp}.csv"
 
 
 # The _tst instead of _test so pytest will not collect this.
@@ -222,6 +239,7 @@ def write_benchmarks_per_tst(source, strun_verfile="", outdir="."):
             with open(fname, "w") as fout:
                 fout.write(f"# classname: {key[0]}\n")
                 fout.write(f"# testname: {key[1]}\n")
+                fout.write(f"# compname: {key[2]}\n")
                 fout.write("test_date,passed,peakmem,time,stpipe,jwst\n")
                 fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{versions['stpipe']},{versions['jwst']}\n")
         else:
@@ -336,10 +354,12 @@ def plot_benchmarks_per_tst(csv_input, date_min="", date_max="", savefig=""):
     runtime = runtime.to_value(runtime_unit).ravel()
 
     xticks = date_tst[i].ravel()
-    plot_title = tbl.meta['testname']
 
-    # Uncomment for more verbose option for plot title.
-    # plot_title = f"{tbl.meta['classname']}::{tbl.meta['testname']}"
+    compname = tbl.meta["compname"]
+    if compname == "default":
+        plot_title = tbl.meta["testname"]
+    else:
+        plot_title = f"{tbl.meta['testname']}:{compname}"
 
     if savefig:
         plt.ioff()
@@ -458,7 +478,7 @@ def write_html_per_dir(csv_dir, png_dir, html_dir):
         html_fname = str(html_path / html_basename)
         tbl.write(html_fname, format="ascii.html", overwrite=True)
         file_list.append(html_fname)
-        index_html_substr = f'<li/><a href="{html_basename}">{tbl.meta["testname"]}</a>'
+        index_html_substr = f'<li/><a href="{html_basename}">{tbl.meta["testname"]}:{tbl.meta["compname"]}</a>'
 
         png_basename = csv_fpath.stem + ".png"
         png_fpath = png_path / png_basename
