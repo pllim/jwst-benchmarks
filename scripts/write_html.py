@@ -1,3 +1,4 @@
+import os
 from argparse import ArgumentParser
 
 from resource_tracker_utils import write_html_per_dir
@@ -31,11 +32,13 @@ def main():
     pngdir = args.pngdir
     htmldir = args.htmldir
     file_list = write_html_per_dir(csvdir, pngdir, htmldir)
-    print(f"  Ingested CSV from {csvdir}")
-    print(f"  Copied PNG from {pngdir}")
-    print(f"Files written/copied to {htmldir}:")
+    print(
+        f"Ingested CSV from {csvdir}\n"
+        f"Copied PNG from {pngdir}\n"
+        f"Files written/copied to {htmldir}:"
+    )
     for fname in file_list:
-        print(f"  {fname}")
+        print(f"  {os.path.relpath(fname, start=htmldir)}")
 
 
 if __name__ == "__main__":
