@@ -166,7 +166,6 @@ def parse_single_junit_result_xml(source):
             # Save the peak memory (bytes) and run time (seconds).
             for attrname in ("peakmem", "time"):
                 if prop_name == f"tracked-{attrname}":
-
                     peakmem_dict[key][attrname] = prop.get("value")
 
         # Save the test status.
