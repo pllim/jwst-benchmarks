@@ -39,7 +39,7 @@ def rm_old_dirs(root, prefix="run_", max_life=90, verbose=True):
 
         if (t_now - os.stat(d).st_mtime) < max_sec:
             if verbose:
-                print(f"{d} is newer than {max_life} day(s) -- skipped"
+                print(f"{d} is newer than {max_life} day(s) -- skipped")
             continue
 
         try:
