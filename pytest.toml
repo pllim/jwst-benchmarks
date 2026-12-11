@@ -1,0 +1,13 @@
+[pytest]
+minversion = "9.0"
+addopts = [
+    "--bigdata",
+    "-n 0",
+    "-p no:legacypath",
+    "--show-capture=no",
+    "--color=no",
+]
+testpaths = [
+    "benchmarks",
+]
+junit_family = "xunit2"
