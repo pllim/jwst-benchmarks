@@ -1,12 +1,12 @@
 from argparse import ArgumentParser
 
-from resource_tracker_utils import plot_benchmarks_per_dir
+from named_tracker_utils import plot_benchmarks_per_dir
 
 __all__ = []
 
 
 def main():
-    parser = ArgumentParser(description="Visualize benchmarks for given directory. See API documentation for resource_tracker_utils.plot_benchmarks_per_dir() for more details.")
+    parser = ArgumentParser(description="Visualize benchmarks for given directory. See API documentation for named_tracker_utils.plot_benchmarks_per_dir() for more details.")
     parser.add_argument(
         "csvdir",
         help="Directory containing CSV files with benchmarks.",

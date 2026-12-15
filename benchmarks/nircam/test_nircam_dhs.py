@@ -8,7 +8,7 @@ from jwst.stpipe import Step
 pytestmark = [pytest.mark.bigdata]
 
 
-def test_nircam_dhs_sw_det1(_jail, resource_tracker, request):
+def test_nircam_dhs_sw_det1(_jail, named_tracker, request):
     """Run calwebb_detector1 on NIRCam imaging long data"""
     uncal_file = os.environ["TEST_BIGDATA"] + "jwst-pipeline/dev/nircam/dhs/jw04453010001_02106_00001_nrca1_genheader_uncal.fits"
 
@@ -26,11 +26,11 @@ def test_nircam_dhs_sw_det1(_jail, resource_tracker, request):
         "--steps.jump.rejection_threshold=50.0",
         f"--output_dir={os.path.abspath(os.curdir)}",
     ]
-    with resource_tracker.track(log=request):
+    with named_tracker.track(log=request):
         Step.from_cmdline(args)
 
 
-def test_nircam_dhs_lw_det1(_jail, resource_tracker, request):
+def test_nircam_dhs_lw_det1(_jail, named_tracker, request):
     """Run calwebb_detector1 on NIRCam DHS long-wave data"""
     uncal_file = os.environ["TEST_BIGDATA"] + "jwst-pipeline/dev/nircam/dhs/jw04453010001_02106_00001_nrcalong_genheader_uncal.fits"
 
@@ -48,11 +48,11 @@ def test_nircam_dhs_lw_det1(_jail, resource_tracker, request):
         "--steps.jump.rejection_threshold=50.0",
         f"--output_dir={os.path.abspath(os.curdir)}",
     ]
-    with resource_tracker.track(log=request):
+    with named_tracker.track(log=request):
         Step.from_cmdline(args)
 
 
-def test_nircam_dhs_sw_stripe1_spec2(_jail, resource_tracker, request):
+def test_nircam_dhs_sw_stripe1_spec2(_jail, named_tracker, request):
     """Run calwebb_spec2 on NIRCam DHS short-wave data using a STRIPE1 subarray"""
     rateints_file = os.environ["TEST_BIGDATA"] + "jwst-pipeline/dev/nircam/dhs/jw04453029001_02102_00001-seg001_nrca2_rateints.fits"
 
@@ -65,5 +65,5 @@ def test_nircam_dhs_sw_stripe1_spec2(_jail, resource_tracker, request):
         "--steps.extract_1d.save_results=True",
         f"--output_dir={os.path.abspath(os.curdir)}",
     ]
-    with resource_tracker.track(log=request):
+    with named_tracker.track(log=request):
         Step.from_cmdline(args)

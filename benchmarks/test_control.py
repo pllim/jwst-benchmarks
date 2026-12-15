@@ -3,7 +3,7 @@ import os
 import time
 
 
-def test_control(resource_tracker, request):
+def test_control(named_tracker, request):
     """
     This is a control.
 
@@ -13,7 +13,7 @@ def test_control(resource_tracker, request):
     and this test also show similar spikes,
     then we can probably ignore the spikes.
     """
-    with resource_tracker.track(log=request):
+    with named_tracker.track(log=request):
         # Spend some time
         time.sleep(0.1)
         # Use some memory

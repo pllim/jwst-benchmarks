@@ -78,7 +78,7 @@ def _asn_to_process(step_name):
     return file_list
 
 
-def test_pipeline(_jail, resource_tracker, request):
+def test_pipeline(_jail, named_tracker, request):
     """Run end-to-end pipeline for a proposal."""
     pid = "jw01611"
     cids = ["o008"]
@@ -91,7 +91,7 @@ def test_pipeline(_jail, resource_tracker, request):
         raise FileNotFoundError(f"{pid} is missing CSV pool file.")
 
     pool_csv = file_list[0]
-    with resource_tracker.track(log=request, name="asn_generate"):
+    with named_tracker.track(log=request, name="asn_generate"):
         pool = AssociationPool.read(pool_csv)
         associations = generate_per_candidate(pool, None, candidate_ids=cids)
         for asn in associations:
@@ -103,7 +103,7 @@ def test_pipeline(_jail, resource_tracker, request):
     # Data provider should have provided what were necessary.
     file_list = sorted(glob.glob(str(datapath / "*_uncal.fits")))
     n_uncal = len(file_list)
-    with resource_tracker.track(log=request, name="detector1"):
+    with named_tracker.track(log=request, name="detector1"):
         for uncal in file_list:
             _ = Detector1Pipeline.call(uncal, save_results=True, configure_log=False)
 

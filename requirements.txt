@@ -1,2 +1,2 @@
-git+https://github.com/pllim/ci_watson.git@resource-tracker-multiverse
+ci-watson
 git+https://github.com/spacetelescope/jwst.git@main

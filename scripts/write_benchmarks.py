@@ -1,12 +1,12 @@
 from argparse import ArgumentParser
 
-from resource_tracker_utils import write_benchmarks_per_tst
+from named_tracker_utils import write_benchmarks_per_tst
 
 __all__ = []
 
 
 def main():
-    parser = ArgumentParser(description="Ingest junit XML output with test benchmarks for a run into CSV files, one per test. See API documentation for resource_tracker_utils.write_benchmarks_per_tst() for more details.")
+    parser = ArgumentParser(description="Ingest junit XML output with test benchmarks for a run into CSV files, one per test. See API documentation for named_tracker_utils.write_benchmarks_per_tst() for more details.")
     parser.add_argument(
         "source",
         help="junit XML output for a pytest run.",

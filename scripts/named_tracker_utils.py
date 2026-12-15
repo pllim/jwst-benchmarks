@@ -1,4 +1,4 @@
-"""Functions for interpreting resource_tracker outputs."""
+"""Functions for interpreting named_tracker outputs."""
 
 import glob
 import os
