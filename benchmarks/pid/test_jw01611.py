@@ -1,12 +1,12 @@
 import glob
 import os
-import shutil
 from pathlib import Path
 
 import pytest
 
 from jwst.associations import Association, AssociationPool
 from jwst.associations.generator.generate_per_candidate import generate_per_candidate
+from jwst.lib.basic_utils import disable_logging
 from jwst.pipeline import Detector1Pipeline
 
 # Mark all tests in this module
@@ -91,7 +91,7 @@ def test_pipeline(_jail, named_tracker, request):
         raise FileNotFoundError(f"{pid} is missing CSV pool file.")
 
     pool_csv = file_list[0]
-    with named_tracker.track(log=request, name="asn_generate"):
+    with named_tracker.track(log=request, name="asn_generate"), disable_logging():
         pool = AssociationPool.read(pool_csv)
         associations = generate_per_candidate(pool, None, candidate_ids=cids)
         for asn in associations:
@@ -103,13 +103,21 @@ def test_pipeline(_jail, named_tracker, request):
     # Data provider should have provided what were necessary.
     file_list = sorted(glob.glob(str(datapath / "*_uncal.fits")))
     n_uncal = len(file_list)
-    with named_tracker.track(log=request, name="detector1"):
+
+    if n_uncal < 1:
+        raise FileNotFoundError("No uncal for detector1.")
+
+    with named_tracker.track(log=request, name="detector1", ninputs=n_uncal), disable_logging():
         for uncal in file_list:
-            _ = Detector1Pipeline.call(uncal, save_results=True, configure_log=False)
+            _ = Detector1Pipeline.call(uncal, save_results=True)
 
     # We do not capture logs nor compare truths, so do some checksum here.
     _check_n_outputs(("rate", "rateints"), n_uncal)
 
-    # UNTIL HERE: Tyler did not download the uncal to match this part.
-    # image2: rate -> ???
+    # Sometimes ASN JSON is generated for a mode that does not have
+    # input files available. We skip benchmarking in this case.
     file_list = _asn_to_process("image2")
+    n_inputs = len(file_list)
+    if n_inputs >= 1:
+        pass  # UNTIL HERE
+    # TODO: Generalize by extracting mode from jw01611-o008_spec3_00002_asn.json format -- new func

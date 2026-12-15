@@ -56,7 +56,6 @@ def _humanize_runtime_unit(time_in_sec):
 
         if 1000 <= delta.microseconds < 1_000_000:
             return "ms"
-            milliseconds = delta.microseconds / 1000
 
     if delta.seconds < 60:
         return "s"
@@ -94,7 +93,8 @@ def parse_single_junit_result_xml(source):
                 (classname, name, compname): {
                     "passed": 1,
                     "peakmem": 0.1,
-                    "time": 10
+                    "time": 10,
+                    "ninputs": 5
                 }
             }
 
@@ -133,9 +133,11 @@ def parse_single_junit_result_xml(source):
     #     <property name="tracked-name" value="default"/>
     #     <property name="tracked-peakmem" value="802075618"/>
     #     <property name="tracked-time" value="16.49477450037375"/>
+    #     <property name="tracked-ninputs" value="1"/>
     #     <property name="tracked-name" value="second_step_in_same_func"/>
     #     <property name="tracked-peakmem" value="1234"/>
     #     <property name="tracked-time" value="1.0"/>
+    #     <property name="tracked-ninputs" value="5"/>
     #     ...
     #   </properties>
     # </testcase>
@@ -164,7 +166,7 @@ def parse_single_junit_result_xml(source):
                 continue
 
             # Save the peak memory (bytes) and run time (seconds).
-            for attrname in ("peakmem", "time"):
+            for attrname in ("peakmem", "time", "ninputs"):
                 if prop_name == f"tracked-{attrname}":
                     peakmem_dict[key][attrname] = prop.get("value")
 
@@ -239,11 +241,11 @@ def write_benchmarks_per_tst(source, strun_verfile="", outdir="."):
                 fout.write(f"# classname: {key[0]}\n")
                 fout.write(f"# testname: {key[1]}\n")
                 fout.write(f"# compname: {key[2]}\n")
-                fout.write("test_date,passed,peakmem,time,stpipe,jwst\n")
-                fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{versions['stpipe']},{versions['jwst']}\n")
+                fout.write("test_date,passed,peakmem,time,ninputs,stpipe,jwst\n")
+                fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{val['ninputs']},{versions['stpipe']},{versions['jwst']}\n")
         else:
             with open(fname, "a") as fout:
-                fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{versions['stpipe']},{versions['jwst']}\n")
+                fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{val['ninputs']},{versions['stpipe']},{versions['jwst']}\n")
 
     return file_list
 

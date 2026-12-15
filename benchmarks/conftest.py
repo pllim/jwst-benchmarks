@@ -11,7 +11,7 @@
             # something that takes memory and time
             pass
 
-        with named_tracker.track(log=request, name="thing2"):
+        with named_tracker.track(log=request, name="thing2", ninputs=5):
             # something that takes memory and time
             pass
 
@@ -58,25 +58,38 @@ class NamedTracker:
     def __init__(self):
         self._trackers = [_TrackPeakMemory(), _TrackRuntime()]
 
-    def log(self, request, name="default"):
+    def log(self, request, name="default", ninputs=1):
         """Log tracked resource usage to the pytest request user properties.
 
         Parameters
         ----------
         request : pytest.FixtureRequest
             Must be a function-scoped pytest request fixture result.
+
+        name : str
+            Name to separate different tracker runs in the same function.
+
+        ninputs : int
+            Number of input files that went into the functionality
+            being tracked.
         """
-        request.node.user_properties.append(("tracked-name", name))
+        request.node.user_properties.extend([
+            ("tracked-name", name),
+            ("tracked-ninputs", ninputs),
+        ])
         request.node.user_properties.extend(t.log() for t in self._trackers)
 
     @contextmanager
-    def track(self, log=None, name="default"):
+    def track(self, log=None, **kwargs):
         """Context during which resources are tracked.
 
         Parameters
         ----------
         log : pytest.FixtureRequest, optional
             If provided, log the usage to the provided request fixture result.
+
+        **kwargs
+            Extra metadata for :meth:`log`.
         """
         try:
             with ExitStack() as stack:
@@ -84,7 +97,7 @@ class NamedTracker:
                 yield self
         finally:
             if log:
-                self.log(log, name=name)
+                self.log(log, **kwargs)
 
 
 @pytest.fixture(scope="module")
