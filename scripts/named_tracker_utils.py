@@ -237,15 +237,20 @@ def write_benchmarks_per_tst(source, strun_verfile="", outdir="."):
         fname = outpath / _key_to_filename(key)
         file_list.append(str(fname))
         if not fname.exists():
-            with open(fname, "w") as fout:
+            write_header = True
+            fmode = "w"
+        else:
+            write_header = False
+            fmode = "a"
+
+        with open(fname, fmode) as fout:
+            if write_header:
                 fout.write(f"# classname: {key[0]}\n")
                 fout.write(f"# testname: {key[1]}\n")
                 fout.write(f"# compname: {key[2]}\n")
                 fout.write("test_date,passed,peakmem,time,ninputs,stpipe,jwst\n")
-                fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{val['ninputs']},{versions['stpipe']},{versions['jwst']}\n")
-        else:
-            with open(fname, "a") as fout:
-                fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{val['ninputs']},{versions['stpipe']},{versions['jwst']}\n")
+
+            fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{val['ninputs']},{versions['stpipe']},{versions['jwst']}\n")
 
     return file_list
 
