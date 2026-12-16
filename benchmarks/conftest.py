@@ -16,6 +16,7 @@
             pass
 
 """
+
 import time
 import tracemalloc
 from contextlib import ExitStack, contextmanager
@@ -73,10 +74,12 @@ class NamedTracker:
             Number of input files that went into the functionality
             being tracked.
         """
-        request.node.user_properties.extend([
-            ("tracked-name", name),
-            ("tracked-ninputs", ninputs),
-        ])
+        request.node.user_properties.extend(
+            [
+                ("tracked-name", name),
+                ("tracked-ninputs", ninputs),
+            ]
+        )
         request.node.user_properties.extend(t.log() for t in self._trackers)
 
     @contextmanager

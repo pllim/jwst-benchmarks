@@ -4,18 +4,18 @@ import glob
 import os
 import shutil
 from collections import defaultdict
-from datetime import datetime, timedelta, UTC
-from functools import partial, Placeholder
+from datetime import UTC, datetime, timedelta
+from functools import Placeholder, partial
 from math import log
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 __all__ = [
     "parse_single_junit_result_xml",
-    "write_benchmarks_per_tst",
-    "read_benchmarks_per_tst",
-    "plot_benchmarks_per_tst",
     "plot_benchmarks_per_dir",
+    "plot_benchmarks_per_tst",
+    "read_benchmarks_per_tst",
+    "write_benchmarks_per_tst",
     "write_html_per_dir",
 ]
 
@@ -250,7 +250,9 @@ def write_benchmarks_per_tst(source, strun_verfile="", outdir="."):
                 fout.write(f"# compname: {key[2]}\n")
                 fout.write("test_date,passed,peakmem,time,ninputs,stpipe,jwst\n")
 
-            fout.write(f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{val['ninputs']},{versions['stpipe']},{versions['jwst']}\n")
+            fout.write(
+                f"{test_date},{val['passed']},{val['peakmem']},{val['time']},{val['ninputs']},{versions['stpipe']},{versions['jwst']}\n"
+            )
 
     return file_list
 

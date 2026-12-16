@@ -7,7 +7,9 @@ __all__ = []
 
 
 def main():
-    parser = ArgumentParser(description="Generate benchmarks reporting for given directories. See API documentation for named_tracker_utils.write_html_per_dir() for more details.")
+    parser = ArgumentParser(
+        description="Generate benchmarks reporting for given directories. See API documentation for named_tracker_utils.write_html_per_dir() for more details."
+    )
     parser.add_argument(
         "csvdir",
         help="Directory containing CSV files with benchmarks.",
@@ -16,10 +18,7 @@ def main():
         "pngdir",
         help="Directory containing corresponding PNG plots.",
     )
-    parser.add_argument(
-        "htmldir",
-        help="Directory for output HTML and PNG files."
-    )
+    parser.add_argument("htmldir", help="Directory for output HTML and PNG files.")
     parser.add_argument(
         "--version",
         action="version",
@@ -32,11 +31,7 @@ def main():
     pngdir = args.pngdir
     htmldir = args.htmldir
     file_list = write_html_per_dir(csvdir, pngdir, htmldir)
-    print(
-        f"Ingested CSV from {csvdir}\n"
-        f"Copied PNG from {pngdir}\n"
-        f"Files written/copied to {htmldir}:"
-    )
+    print(f"Ingested CSV from {csvdir}\nCopied PNG from {pngdir}\nFiles written/copied to {htmldir}:")
     for fname in file_list:
         print(f"  {os.path.relpath(fname, start=htmldir)}")
 

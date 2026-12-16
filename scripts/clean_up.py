@@ -33,7 +33,7 @@ def rm_old_dirs(root, prefix="run_", max_life=90, verbose=True):
     max_sec = 86400.0 * max_life
     t_now = time.time()  # sec
 
-    for d in glob.iglob(os.path.join(root, prefix + '*')):
+    for d in glob.iglob(os.path.join(root, prefix + "*")):
         if not os.path.isdir(d):
             continue
 
@@ -44,13 +44,13 @@ def rm_old_dirs(root, prefix="run_", max_life=90, verbose=True):
 
         try:
             shutil.rmtree(d)
-        except Exception as e:
-            warnings.warn(f"{d} cannot be deleted -- {repr(e)}", UserWarning)
+        except Exception as e:  # noqa: BLE001
+            warnings.warn(f"{d} cannot be deleted -- {e!r}", UserWarning)
         else:
             if verbose:
                 print(f"{d} successfully deleted")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     """CLI for cron job."""
     rm_old_dirs(os.environ["BENCHROOT"])

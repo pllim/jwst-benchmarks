@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 
 import pytest
-
 from jwst.associations import Association, AssociationPool
 from jwst.associations.generator.generate_per_candidate import generate_per_candidate
 from jwst.lib.basic_utils import disable_logging
@@ -38,10 +37,7 @@ def _check_n_outputs(suffixes, n_expected):
         file_list = sorted(glob.glob(f"*_{sfx}.fits"))
         n_sfx = len(file_list)
         if n_sfx != n_expected:
-            raise FileNotFoundError(
-                f"Expect {n_expected} {sfx} file(s) but found {n_sfx}: "
-                f"{', '.join(file_list)}"
-            )
+            raise FileNotFoundError(f"Expect {n_expected} {sfx} file(s) but found {n_sfx}: {', '.join(file_list)}")
 
 
 def _asn_to_process(step_name):
@@ -67,11 +63,7 @@ def _asn_to_process(step_name):
     for fname in asn_list:
         with open(fname) as f:
             asn = Association.load(f, validate=False)
-        member_list = [
-            Path(m["expname"])
-            for prod in asn["products"]
-            for m in prod["members"]
-        ]
+        member_list = [Path(m["expname"]) for prod in asn["products"] for m in prod["members"]]
         if all(m.exists() for m in member_list):
             file_list.append(fname)
 

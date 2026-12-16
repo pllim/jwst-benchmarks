@@ -17,8 +17,6 @@ def test_control(named_tracker, request):
         # Spend some time
         time.sleep(0.1)
         # Use some memory
-        buff = io.StringIO(
-            os.linesep.join(["yeehaw"] * 1000)
-        )
+        buff = io.StringIO(os.linesep.join(["yeehaw"] * 1000))
         buff.seek(0)
         buff.readlines()

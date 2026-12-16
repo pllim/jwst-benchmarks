@@ -1,0 +1,10 @@
+exclude = [
+    "__init__.py",
+]
+line-length = 125
+
+target-version = "py313"
+
+[format]
+quote-style = "double"
+indent-style = "space"
