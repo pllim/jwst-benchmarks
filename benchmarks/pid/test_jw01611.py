@@ -6,7 +6,7 @@ import pytest
 from jwst.associations import Association, AssociationPool
 from jwst.associations.generator.generate_per_candidate import generate_per_candidate
 from jwst.lib.basic_utils import disable_logging
-from jwst.pipeline import Detector1Pipeline
+from jwst.pipeline import Detector1Pipeline, Image2Pipeline, Image3Pipeline, Spec2Pipeline, Spec3Pipeline
 
 # Mark all tests in this module
 pytestmark = [pytest.mark.bigdata]
@@ -106,10 +106,50 @@ def test_pipeline(_jail, named_tracker, request):
     # We do not capture logs nor compare truths, so do some checksum here.
     _check_n_outputs(("rate", "rateints"), n_uncal)
 
+    # image2
     # Sometimes ASN JSON is generated for a mode that does not have
     # input files available. We skip benchmarking in this case.
     file_list = _asn_to_process("image2")
     n_inputs = len(file_list)
     if n_inputs >= 1:
-        pass  # UNTIL HERE
-    # TODO: Generalize by extracting mode from jw01611-o008_spec3_00002_asn.json format -- new func
+        do_stage3 = True
+        with named_tracker.track(log=request, name="image2", ninputs=n_inputs), disable_logging():
+            for fname in file_list:
+                _ = Image2Pipeline.call(fname, save_results=True)
+    else:
+        do_stage3 = False
+
+    # image3 depends on do_stage3 and output files from image2 above.
+    if do_stage3:
+        file_list = _asn_to_process("image3")
+        n_inputs = len(file_list)
+    else:
+        n_inputs = 0
+
+    if n_inputs >= 1:
+        with named_tracker.track(log=request, name="image3", ninputs=n_inputs), disable_logging():
+            for fname in file_list:
+                _ = Image3Pipeline.call(fname, save_results=True)
+
+    # spec2
+    file_list = _asn_to_process("spec2")
+    n_inputs = len(file_list)
+    if n_inputs >= 1:
+        do_stage3 = True
+        with named_tracker.track(log=request, name="spec2", ninputs=n_inputs), disable_logging():
+            for fname in file_list:
+                _ = Spec2Pipeline.call(fname, save_results=True)
+    else:
+        do_stage3 = False
+
+    # spec3
+    if do_stage3:
+        file_list = _asn_to_process("spec3")
+        n_inputs = len(file_list)
+    else:
+        n_inputs = 0
+
+    if n_inputs >= 1:
+        with named_tracker.track(log=request, name="spec3", ninputs=n_inputs), disable_logging():
+            for fname in file_list:
+                _ = Spec3Pipeline.call(fname, save_results=True)
