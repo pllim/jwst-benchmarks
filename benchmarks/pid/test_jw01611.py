@@ -40,6 +40,25 @@ def _check_n_outputs(suffixes, n_expected):
             raise FileNotFoundError(f"Expect {n_expected} {sfx} file(s) but found {n_sfx}: {', '.join(file_list)}")
 
 
+def _get_asn_members(fname):
+    """
+    Get member list from given ASN.
+
+    Parameters
+    ----------
+    fname : str
+        ASN JSON filename.
+
+    Returns
+    -------
+    member_list : list of Path
+        Path to member FITS files that may or may not exist.
+    """
+    with open(fname) as f:
+        asn = Association.load(f, validate=False)
+    return [Path(m["expname"]) for prod in asn["products"] for m in prod["members"]]
+
+
 def _asn_to_process(step_name):
     """
     Filter list of ASN JSON and only return those okay to process.
@@ -61,9 +80,7 @@ def _asn_to_process(step_name):
     asn_list = sorted(glob.glob(f"*_{step_name}_*_asn.json"))
     file_list = []
     for fname in asn_list:
-        with open(fname) as f:
-            asn = Association.load(f, validate=False)
-        member_list = [Path(m["expname"]) for prod in asn["products"] for m in prod["members"]]
+        member_list = _get_asn_members(fname)
         if all(m.exists() for m in member_list):
             file_list.append(fname)
 
