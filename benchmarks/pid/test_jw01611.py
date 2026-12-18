@@ -1,5 +1,6 @@
 import glob
 import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -59,17 +60,25 @@ def _get_asn_members(fname):
     return [Path(m["expname"]) for prod in asn["products"] for m in prod["members"]]
 
 
-def _asn_to_process(step_name):
+def _asn_to_process(step_name, datapath, debug=False):
     """
     Filter list of ASN JSON and only return those okay to process.
 
-    ASN JSON and member FITS files are assumed to be
-    in the same directory already.
+    Valid ASN JSON and member FITS files must be in the same
+    (current) directory.
 
     Parameters
     ----------
     step_name : str
         Name of pipeline step to process; e.g., "image2".
+
+    datapath : Path
+        Path containing manually curated input data for
+        copying missing member FITS files over if they are
+        not generated in the same test run.
+
+    debug : bool
+        Print info for debugging.
 
     Returns
     -------
@@ -80,9 +89,32 @@ def _asn_to_process(step_name):
     asn_list = sorted(glob.glob(f"*_{step_name}_*_asn.json"))
     file_list = []
     for fname in asn_list:
+        if debug:
+            print(f"Processing {fname}")
+
         member_list = _get_asn_members(fname)
-        if all(m.exists() for m in member_list):
+        can_venture_forth = True
+
+        # Member has to exist from previous processing step
+        # or in the PID input data directory.
+        # If the latter, also copy it over.
+        for m in member_list:
+            if not m.exists():
+                m2 = datapath / m
+                if m2.exists():
+                    shutil.copy(m2, os.curdir)
+                    if debug:
+                        print(f"  Copying over {m2}")
+                else:
+                    can_venture_forth = False
+                    if debug:
+                        print(f"  {m} of {member_list} not found, skipping...")
+                    break
+
+        if can_venture_forth:
             file_list.append(fname)
+            if debug:
+                print(f"  Found all members: {member_list}")
 
     return file_list
 
@@ -126,7 +158,7 @@ def test_pipeline(_jail, named_tracker, request):
     # image2
     # Sometimes ASN JSON is generated for a mode that does not have
     # input files available. We skip benchmarking in this case.
-    file_list = _asn_to_process("image2")
+    file_list = _asn_to_process("image2", datapath)
     n_inputs = len(file_list)
     if n_inputs >= 1:
         do_stage3 = True
@@ -138,7 +170,7 @@ def test_pipeline(_jail, named_tracker, request):
 
     # image3 depends on do_stage3 and output files from image2 above.
     if do_stage3:
-        file_list = _asn_to_process("image3")
+        file_list = _asn_to_process("image3", datapath)
         n_inputs = len(file_list)
     else:
         n_inputs = 0
@@ -149,7 +181,7 @@ def test_pipeline(_jail, named_tracker, request):
                 _ = Image3Pipeline.call(fname, save_results=True)
 
     # spec2
-    file_list = _asn_to_process("spec2")
+    file_list = _asn_to_process("spec2", datapath)
     n_inputs = len(file_list)
     if n_inputs >= 1:
         do_stage3 = True
@@ -161,7 +193,7 @@ def test_pipeline(_jail, named_tracker, request):
 
     # spec3
     if do_stage3:
-        file_list = _asn_to_process("spec3")
+        file_list = _asn_to_process("spec3", datapath)
         n_inputs = len(file_list)
     else:
         n_inputs = 0
